@@ -1,0 +1,62 @@
+# Releases, made with Changesets (https://changesets.dev).
+#
+# While main has files in .changeset/, this workflow keeps a pull request named "chore: version packages" open.
+# It sets the next version in package.json and manifest.json and moves the words into CHANGELOG.md.
+#
+# Merging that pull request is the release: this workflow then tags the merge vMAJOR.MINOR.PATCH, makes a release
+# page on GitHub with the new part of the changelog, and puts the extension on it as nyt-games-hints.xpi.
+#
+# The repository has to let Actions open pull requests: Settings → Actions → General → "Allow GitHub Actions to create and approve pull requests".
+
+name: Release
+
+on:
+  push:
+    branches: [main]
+
+# one run at a time: two pushes close together would both write the pull request
+concurrency: release
+
+permissions:
+  contents: write # the pull request's branch, the tag, the release page and its file
+  pull-requests: write # the "chore: version packages" pull request
+
+jobs:
+  release:
+    name: Version pull request or release
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # the whole history: the changelog names the commit that added each changeset
+          fetch-depth: 0
+
+      - uses: pnpm/action-setup@v6
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile --ignore-scripts
+
+      # The package is private: with "privatePackages" in .changeset/config.json, "publish" only makes the tag.
+      - uses: changesets/action@v2.1.2
+        id: changesets
+        with:
+          # A package script and not the two commands: the action runs this without a shell.
+          version-script: pnpm release:version
+          publish-script: pnpm changeset publish
+          commit-message: "chore: version packages"
+          pr-title: "chore: version packages"
+
+      # In this workflow and not in one that starts on the tag: a tag that a workflow pushes starts no other workflow.
+      - name: Put the .xpi on the release page
+        if: steps.changesets.outputs.published == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          pnpm build
+          gh release upload "v$(node -p "require('./package.json').version")" dist/nyt-games-hints.xpi --clobber

@@ -1,0 +1,44 @@
+name: Changeset
+
+on:
+  pull_request:
+    # "edited": a new title can change what the pull request counts as
+    types: [opened, synchronize, reopened, edited]
+
+concurrency:
+  group: changeset-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  changeset:
+    name: Has a changeset
+    if: >-
+      github.head_ref != 'changeset-release/main' && (
+        startsWith(github.event.pull_request.title, 'feat') ||
+        startsWith(github.event.pull_request.title, 'fix') ||
+        startsWith(github.head_ref, 'feat') ||
+        startsWith(github.head_ref, 'fix')
+      )
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # the whole history: the check compares the pull request with the branch it goes into
+          fetch-depth: 0
+
+      - uses: pnpm/action-setup@v6
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile --ignore-scripts
+
+      - run: pnpm changeset status --since="origin/$BASE"
+        env:
+          BASE: ${{ github.base_ref }}
