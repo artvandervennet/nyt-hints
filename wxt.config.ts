@@ -6,8 +6,9 @@ export default defineConfig({
   outDir: 'dist',
   zip: {
     artifactTemplate: 'nyt-games-hints.xpi',
-    // The sources zip is for a review by addons.mozilla.org, where this extension is not listed.
-    zipSources: false,
+    // addons.mozilla.org signs the release file, and asks for the source of bundled code even for an add-on it doesn't list.
+    zipSources: true,
+    sourcesTemplate: 'nyt-games-hints-sources.zip',
   },
   // Firefox still runs Manifest V2 in full, and in V3 a content script can't be given word.tips up front.
   manifestVersion: 2,

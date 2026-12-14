@@ -26,7 +26,7 @@ pnpm test        # how word.tips' data and the NYT page are read, without the ne
 pnpm test:live   # every game's page on word.tips as it is today
 ```
 
-CI runs the first two on every pull request and packs the `.xpi`, which you find under the run's artifacts. It does not run `pnpm test:live`, so a pull request doesn't fail because word.tips is slow. Run it yourself when you touch `utils/normalize.ts` or `utils/devalue.ts`.
+CI runs the first two on every pull request and packs the `.xpi`, which you find under the run's artifacts. Mozilla has not signed that file: the README's install section says where it installs. It does not run `pnpm test:live`, so a pull request doesn't fail because word.tips is slow. Run it yourself when you touch `utils/normalize.ts` or `utils/devalue.ts`.
 
 Then open the games your change touches and use the panel while you play. Click with a real pointer and type with a real keyboard: a scripted click does not show that the panel took the focus from the game. Look at it in light and in dark mode.
 
@@ -85,6 +85,24 @@ A feature or a bug fix also gets a changeset: run `pnpm changeset`, choose patch
 ## Releases
 
 While `main` has changesets, a pull request named "chore: version packages" stays open. Merging it sets the version in `package.json`, tags the commit, and puts `nyt-games-hints.xpi` on a new release page. The build copies that version into the extension's manifest. Never change the version by hand.
+
+The release workflow then has addons.mozilla.org sign that file as an unlisted add-on, so the regular release of Firefox installs it. It uploads `dist/nyt-games-hints-sources.zip` with it, because AMO asks for the source of bundled code, and replaces the file on the release page with the signed one. The unsigned file goes up first, so a release always has an `.xpi`.
+
+Signing needs two secrets under Settings → Secrets and variables → Actions: `AMO_JWT_ISSUER` and `AMO_JWT_SECRET`, the "JWT issuer" and "JWT secret" from [addons.mozilla.org's API keys page](https://addons.mozilla.org/developers/addon/api/key/). Without them the workflow logs a warning and the release keeps the unsigned file.
+
+AMO signs a version number once. When signing fails or the secrets were missing, running the job again does not help: Changesets has already published that version and skips the release steps. Sign that version by hand from a checkout of its tag instead:
+
+```sh
+pnpm install --frozen-lockfile
+pnpm build
+WEB_EXT_API_KEY=… WEB_EXT_API_SECRET=… pnpm exec web-ext sign --channel unlisted \
+  --source-dir dist/firefox-mv2 --artifacts-dir signed \
+  --upload-source-code dist/nyt-games-hints-sources.zip
+cp signed/*.xpi nyt-games-hints.xpi
+gh release upload vX.Y.Z nyt-games-hints.xpi --clobber
+```
+
+If AMO already has the version, because the job timed out while waiting for approval, download the signed file from the version's page in the [developer hub](https://addons.mozilla.org/developers/addons) and upload that.
 
 ## License
 
