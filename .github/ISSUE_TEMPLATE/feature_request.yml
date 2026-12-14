@@ -1,0 +1,22 @@
+name: Idea
+description: Something the panel could do, or do differently
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What are you trying to do
+      description: "The situation, before the solution. Which game is it about?"
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would help
+    validations:
+      required: true
+  - type: textarea
+    id: spoilers
+    attributes:
+      label: What would show without a click
+      description: The panel shows nothing of an answer until you click it. If your idea shows anything sooner, say what.

@@ -1,0 +1,58 @@
+name: Bug report
+description: The panel doesn't do what it should
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: A security problem doesn't belong here. See SECURITY.md for how to report it in private.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what you expected, and what you got instead.
+      placeholder: "I opened today's Connections and pressed “Hints”. I expected today's groups; the panel showed yesterday's without the yellow bar."
+    validations:
+      required: true
+  - type: dropdown
+    id: game
+    attributes:
+      label: Which game
+      options:
+        - Wordle
+        - Connections
+        - "Connections: Sports Edition"
+        - Strands
+        - The Mini
+        - The Midi
+        - The Crossword
+        - Spelling Bee
+        - Letter Boxed
+        - Pips
+        - Every game, or no game in particular
+    validations:
+      required: true
+  - type: input
+    id: puzzle
+    attributes:
+      label: Which puzzle
+      description: The date of the puzzle on the NYT page, and the address if it is one from the archive.
+      placeholder: 14 December 2026, https://www.nytimes.com/games/connections
+    validations:
+      required: true
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and version
+      placeholder: Zen 1.26b, Firefox Nightly 162
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version of the extension
+      description: On `about:addons`, under NYT Games Hints.
+  - type: textarea
+    id: more
+    attributes:
+      label: Anything else
+      description: A screenshot of the panel, or the error from the browser's console. Hide the answers of a puzzle that is still running.

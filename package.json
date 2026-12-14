@@ -1,0 +1,30 @@
+{
+  "name": "nyt-hints",
+  "version": "0.1.0",
+  "description": "Firefox extension that shows word.tips hints and answers in a panel on New York Times game pages",
+  "private": true,
+  "license": "MIT",
+  "author": "Art Van der Vennet <me@vandervennet.art>",
+  "homepage": "https://github.com/artvandervennet/nyt-hints#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/artvandervennet/nyt-hints.git"
+  },
+  "bugs": "https://github.com/artvandervennet/nyt-hints/issues",
+  "keywords": ["firefox", "webextension", "nyt-games", "wordle", "connections", "crossword"],
+  "packageManager": "pnpm@10.34.5",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "check": "node scripts/check.mjs",
+    "test": "node test/run.mjs",
+    "test:live": "node test/run.mjs --live",
+    "build": "node scripts/build.mjs",
+    "changeset": "changeset",
+    "release:version": "changeset version && node scripts/sync-manifest.mjs"
+  },
+  "devDependencies": {
+    "@changesets/cli": "^3.1.0"
+  }
+}
