@@ -8,8 +8,8 @@
 
 ## Checklist
 
-- [ ] `pnpm check` and `pnpm test` pass
+- [ ] `pnpm typecheck` and `pnpm test` pass
 - [ ] Tried in Firefox or Zen on the games it touches, with a real pointer and keyboard
 - [ ] Nothing of an answer shows before a click
-- [ ] A change to how word.tips' data is read has a test in `test/run.mjs`
+- [ ] A change to how word.tips' data is read has a test in `test/`
 - [ ] A feature or a bug fix has a changeset (`pnpm changeset`)

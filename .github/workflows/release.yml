@@ -1,10 +1,11 @@
 # Releases, made with Changesets (https://changesets.dev).
 #
 # While main has files in .changeset/, this workflow keeps a pull request named "chore: version packages" open.
-# It sets the next version in package.json and manifest.json and moves the words into CHANGELOG.md.
+# It sets the next version in package.json and moves the words into CHANGELOG.md.
 #
 # Merging that pull request is the release: this workflow then tags the merge vMAJOR.MINOR.PATCH, makes a release
 # page on GitHub with the new part of the changelog, and puts the extension on it as nyt-games-hints.xpi.
+# The build takes the extension's version from package.json.
 #
 # The repository has to let Actions open pull requests: Settings → Actions → General → "Allow GitHub Actions to create and approve pull requests".
 

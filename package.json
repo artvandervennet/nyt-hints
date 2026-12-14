@@ -11,20 +11,37 @@
     "url": "git+https://github.com/artvandervennet/nyt-hints.git"
   },
   "bugs": "https://github.com/artvandervennet/nyt-hints/issues",
-  "keywords": ["firefox", "webextension", "nyt-games", "wordle", "connections", "crossword"],
+  "keywords": [
+    "firefox",
+    "webextension",
+    "nyt-games",
+    "wordle",
+    "connections",
+    "crossword"
+  ],
+  "type": "module",
   "packageManager": "pnpm@10.34.5",
   "engines": {
     "node": ">=22"
   },
   "scripts": {
-    "check": "node scripts/check.mjs",
-    "test": "node test/run.mjs",
-    "test:live": "node test/run.mjs --live",
-    "build": "node scripts/build.mjs",
+    "dev": "wxt -b firefox",
+    "build": "wxt zip -b firefox",
+    "postinstall": "wxt prepare",
+    "typecheck": "wxt prepare && vue-tsc --noEmit",
+    "test": "vitest run",
+    "test:live": "vitest run --config vitest.live.config.ts",
     "changeset": "changeset",
-    "release:version": "changeset version && node scripts/sync-manifest.mjs"
+    "release:version": "changeset version"
   },
   "devDependencies": {
-    "@changesets/cli": "^3.1.0"
+    "@changesets/cli": "^3.1.0",
+    "@wxt-dev/module-vue": "^1.0.3",
+    "happy-dom": "^21.0.4",
+    "typescript": "^6.0.3",
+    "vitest": "^5.1.2",
+    "vue": "^3.5.47",
+    "vue-tsc": "^3.4.1",
+    "wxt": "^0.21.5"
   }
 }
