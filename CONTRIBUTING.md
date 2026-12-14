@@ -6,24 +6,27 @@ By taking part you agree to the [code of conduct](CODE_OF_CONDUCT.md). A securit
 
 ## Set up
 
-You need Node 22 or later, [pnpm](https://pnpm.io), the `zip` command, and Firefox or Zen.
+You need Node 22 or later, [pnpm](https://pnpm.io), and Firefox or Zen.
 
 ```sh
 pnpm install
 pnpm test
+pnpm build
 ```
 
-To try your copy, open `about:debugging#/runtime/this-firefox`, click "Load Temporary Add-on…" and pick `manifest.json` in this folder. After a change, click "Reload" there and reload the NYT page. The extension has no build step: the browser runs the files as they are.
+To try your copy, open `about:debugging#/runtime/this-firefox`, click "Load Temporary Add-on…" and pick `dist/firefox-mv2/manifest.json`. After a change, run `pnpm build` again, click "Reload" there and reload the NYT page.
+
+`pnpm dev` does this for you: it starts a Firefox of its own with the extension loaded, and reloads the extension when you save.
 
 ## Before you open a pull request
 
 ```sh
-pnpm check       # every script of the extension parses
-pnpm test        # how word.tips' data is read, without the network
-pnpm test:live   # the same against word.tips as it is today
+pnpm typecheck   # the types of the TypeScript and Vue files
+pnpm test        # how word.tips' data and the NYT page are read, without the network
+pnpm test:live   # every game's page on word.tips as it is today
 ```
 
-CI runs the first two on every pull request and packs the `.xpi`, which you find under the run's artifacts. It does not run `pnpm test:live`, so a pull request doesn't fail because word.tips is slow. Run it yourself when you touch `lib/`.
+CI runs the first two on every pull request and packs the `.xpi`, which you find under the run's artifacts. It does not run `pnpm test:live`, so a pull request doesn't fail because word.tips is slow. Run it yourself when you touch `utils/normalize.ts` or `utils/devalue.ts`.
 
 Then open the games your change touches and use the panel while you play. Click with a real pointer and type with a real keyboard: a scripted click does not show that the panel took the focus from the game. Look at it in light and in dark mode.
 
@@ -35,25 +38,33 @@ The crosswords need an NYT account, and some of them a subscription. Say in the 
 - **What was revealed belongs to one puzzle.** When the puzzle changes, the panel forgets every click, so yesterday's never uncover today's.
 - **The panel never shows a later puzzle than the page.** word.tips publishes some puzzles a day early. When the days differ, the panel shows the earlier one and says so.
 - **The panel stays out of the game's way.** A click in the panel doesn't take the keyboard from the game or change what is selected on the board.
-- **Only word.tips.** The extension fetches nothing else and sends nothing about the person or the game anywhere. A new permission in `manifest.json` needs a reason in the pull request.
-- **Text, never markup.** Everything from word.tips goes on the page as plain text.
+- **Only word.tips.** The extension fetches nothing else and sends nothing about the person or the game anywhere. A new permission in `wxt.config.ts` needs a reason in the pull request.
+- **Text, never markup.** Everything from word.tips goes on the page as plain text: no `v-html` and no `innerHTML`.
 
 ## How the code is laid out
 
-- `lib/games.js` knows the games: which NYT path is which game, and which word.tips page has its hints. A new game starts here.
-- `lib/devalue.js` and `lib/normalize.js` turn a word.tips page into the few fields the panel needs. They use nothing of the browser, so the tests run them in Node.
-- `background.js` fetches and caches. A content script on nytimes.com can't fetch word.tips itself.
-- `content/content.js` is the panel, with one drawing function per kind of game, and `content/style.js` its CSS. The panel lives in a shadow root, so the NYT page's styles and the panel's don't touch.
+The extension is written in TypeScript and Vue, and built with [WXT](https://wxt.dev). WXT writes `manifest.json` from `wxt.config.ts` and from the files in `entrypoints/`.
+
+- `utils/games.ts` knows the games: which NYT path is which game, and which word.tips page has its hints. A new game starts here.
+- `utils/devalue.ts` and `utils/normalize.ts` turn a word.tips page into the few fields the panel needs. `utils/types.ts` has the shape of those fields for each kind of game.
+- `utils/page.ts` reads the NYT page: which puzzle it shows, and which crossword clue is selected.
+- `entrypoints/background.ts` fetches and caches. A content script on nytimes.com can't fetch word.tips itself.
+- `entrypoints/content/` puts the panel on the page: `index.ts` makes the shadow root, `App.vue` works out the game and asks for its hints, and `style.css` is the panel's CSS. The panel lives in a shadow root, so the NYT page's styles and the panel's don't touch.
+- `components/HintsPanel.vue` is the panel. `components/games/` has one component per kind of game, built from the small ones next to it (`SecretRow`, `AnswerTiles`, `WordChip` and so on).
+- `composables/puzzleMemory.ts` remembers what was revealed. Every component asks it, so the rule that a click belongs to one puzzle is kept in one place.
 
 The conventions, in short:
 
-- **Plain scripts.** No bundler, no framework and no dependency in the extension itself. The files share one object, `NYTHints`.
-- **Styles** use the tokens at the top of `content/style.js`, each defined once with `light-dark()`, and not raw colours further down.
-- **Code style.** Semicolons, single quotes, two spaces. A comment says why something is the way it is, in a full sentence; it doesn't repeat the code.
+- **Typed at the edge.** `normalize` takes word.tips' data as `unknown` and gives back a typed puzzle. A field of the wrong type becomes empty; the panel never sees data it has no type for.
+- **Nothing shown without the memory.** A component shows an answer only when `usePuzzleMemory().isShown(key)` says so. Don't keep "revealed" in a component's own state: it would outlive the puzzle.
+- **Styles** use the tokens at the top of `entrypoints/content/style.css`, each defined once with `light-dark()`, and not raw colours further down.
+- **Code style.** No semicolons, single quotes, two spaces. A comment says why something is the way it is, in a full sentence; it doesn't repeat the code.
 
 ## Tests
 
-`test/run.mjs` holds the tests, on small samples in the shape word.tips serves. A change to how a game's data is read comes with a test, and a bug fix with the test that would have caught it.
+`test/` holds the tests, run with [Vitest](https://vitest.dev) on small samples in the shape word.tips serves. `test/page.test.ts` runs against markup with the structure and class names of NYT's crossword page. A change to how a game's data or the NYT page is read comes with a test, and a bug fix with the test that would have caught it.
+
+The tests don't open a browser. How the panel behaves next to a game is checked by hand, as described above.
 
 ## Commits and pull requests
 
@@ -73,7 +84,7 @@ A feature or a bug fix also gets a changeset: run `pnpm changeset`, choose patch
 
 ## Releases
 
-While `main` has changesets, a pull request named "chore: version packages" stays open. Merging it sets the version in `package.json` and `manifest.json`, tags the commit, and puts `nyt-games-hints.xpi` on a new release page. Never change the version by hand.
+While `main` has changesets, a pull request named "chore: version packages" stays open. Merging it sets the version in `package.json`, tags the commit, and puts `nyt-games-hints.xpi` on a new release page. The build copies that version into the extension's manifest. Never change the version by hand.
 
 ## License
 

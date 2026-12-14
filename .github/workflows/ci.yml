@@ -14,7 +14,7 @@ permissions:
 
 jobs:
   check:
-    name: Scripts, tests and build
+    name: Types, tests and build
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -25,7 +25,8 @@ jobs:
           node-version: 24
           cache: pnpm
       - run: pnpm install --frozen-lockfile --ignore-scripts
-      - run: pnpm check
+      # --ignore-scripts skipped the postinstall that writes .wxt/, which tsconfig.json extends: this script writes it first.
+      - run: pnpm typecheck
       # Offline only: `pnpm test:live` fetches word.tips, and a pull request must not fail because that site is slow or changed.
       - run: pnpm test
       - run: pnpm build

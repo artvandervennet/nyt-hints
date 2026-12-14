@@ -22,6 +22,10 @@ Every commit subject and every pull request title starts with `feat: `, `fix: ` 
 
 No other type and no scope: `fix: keep the panel on screen after a resize`, not `fix(ui): …` or `refactor: …`. A `feat` or a `fix` comes with a changeset. A pull request is squashed, so its title is the commit that lands on `main`: CI checks the title and the commits.
 
-## The version is in two files
+## The version is set by the release
 
-`package.json` and `manifest.json` carry the same version. Never edit either by hand: `pnpm release:version` sets both, and a test fails when they differ.
+`package.json` carries the version, and the build copies it into the extension's manifest. Never edit it by hand: `pnpm release:version` sets it.
+
+## Checks
+
+Run `pnpm typecheck`, `pnpm test` and `pnpm build` before a commit. Never run `pnpm dev` unasked: it starts a browser.

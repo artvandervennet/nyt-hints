@@ -56,33 +56,38 @@ The extension talks to word.tips only, to fetch the hints. It sends nothing abou
 
 word.tips serves each daily page's data as JSON at `<page>/__data.json`. The background script fetches that, keeps the current puzzle, and stores it for a few hours. The content script draws the panel in a shadow root on the NYT page.
 
-| File | Job |
+The extension is written in TypeScript and Vue, and built with [WXT](https://wxt.dev).
+
+| Where | Job |
 | --- | --- |
-| `manifest.json` | Which NYT pages the extension runs on, and what it may reach |
-| `lib/games.js` | Which NYT path is which game, and where word.tips keeps its hints |
-| `lib/devalue.js` | Decodes word.tips' JSON format |
-| `lib/normalize.js` | Reduces a word.tips page to the fields the panel needs |
-| `background.js` | Fetches and caches |
-| `content/content.js` | The panel |
-| `content/style.js` | The panel's CSS |
+| `wxt.config.ts` | The extension's name, and what it may reach. WXT writes `manifest.json` from this and from the entrypoints |
+| `entrypoints/background.ts` | Fetches and caches |
+| `entrypoints/content/` | Puts the panel on NYT pages, and holds its CSS |
+| `components/` | The panel, with one component per kind of game in `components/games/` |
+| `composables/puzzleMemory.ts` | Remembers what you revealed, for one puzzle |
+| `utils/games.ts` | Which NYT path is which game, and where word.tips keeps its hints |
+| `utils/devalue.ts`, `utils/normalize.ts` | Decode a word.tips page and reduce it to the fields the panel needs |
+| `utils/page.ts` | Reads the NYT page: which puzzle it shows and which clue is selected |
 
 ## Work on it
 
-You need Node 22 or later, [pnpm](https://pnpm.io) and the `zip` command.
+You need Node 22 or later and [pnpm](https://pnpm.io).
 
 ```sh
 pnpm install
 pnpm test
+pnpm build
 ```
 
-To try your copy, open `about:debugging#/runtime/this-firefox`, click "Load Temporary Add-on…" and pick `manifest.json` in this folder. After a change, click "Reload" there and reload the NYT page.
+To try your copy, open `about:debugging#/runtime/this-firefox`, click "Load Temporary Add-on…" and pick `dist/firefox-mv2/manifest.json`. After a change, run `pnpm build` again, click "Reload" there and reload the NYT page.
 
 | Command | What it does |
 | --- | --- |
-| `pnpm check` | Checks that every script of the extension parses |
-| `pnpm test` | Tests how word.tips' data is read, on small samples and without the network |
-| `pnpm test:live` | The same, and fetches every game's page from word.tips to check that the data still has the expected shape |
-| `pnpm build` | Packs the extension into `dist/nyt-games-hints.xpi` |
+| `pnpm dev` | Starts a Firefox of its own with the extension loaded, and reloads the extension when you save |
+| `pnpm typecheck` | Checks the types of the TypeScript and Vue files |
+| `pnpm test` | Tests how word.tips' data and the NYT page are read, on small samples and without the network |
+| `pnpm test:live` | Fetches every game's page from word.tips and checks that the data still has the expected shape |
+| `pnpm build` | Builds the extension into `dist/firefox-mv2` and packs it as `dist/nyt-games-hints.xpi` |
 | `pnpm changeset` | Writes down a change for the changelog and the next version |
 
 If word.tips changes its format, the panel says it couldn't load, and `pnpm test:live` shows which game broke.
