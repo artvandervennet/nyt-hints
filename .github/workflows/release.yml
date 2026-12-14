@@ -5,7 +5,8 @@
 #
 # Merging that pull request is the release: this workflow then tags the merge vMAJOR.MINOR.PATCH, makes a release
 # page on GitHub with the new part of the changelog, and puts the extension on it as nyt-games-hints.xpi.
-# The build takes the extension's version from package.json.
+# The build takes the extension's version from package.json. With the AMO_JWT_ISSUER and AMO_JWT_SECRET secrets set,
+# addons.mozilla.org signs that file; without them, the release keeps the unsigned one.
 #
 # The repository has to let Actions open pull requests: Settings → Actions → General → "Allow GitHub Actions to create and approve pull requests".
 
@@ -26,7 +27,8 @@ jobs:
   release:
     name: Version pull request or release
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    # signing waits up to 5 minutes for AMO's validation and 15 for its approval
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
         with:
@@ -53,6 +55,7 @@ jobs:
           pr-title: "chore: version packages"
 
       # In this workflow and not in one that starts on the tag: a tag that a workflow pushes starts no other workflow.
+      # The unsigned file goes up first, so the release has an .xpi even when signing fails or isn't set up.
       - name: Put the .xpi on the release page
         if: steps.changesets.outputs.published == 'true'
         env:
@@ -61,3 +64,37 @@ jobs:
         run: |
           pnpm build
           gh release upload "v$(node -p "require('./package.json').version")" dist/nyt-games-hints.xpi --clobber
+
+      # addons.mozilla.org signs the file as an unlisted add-on: it isn't on the store, but the regular Firefox installs it.
+      # The two secrets are the API key and secret from https://addons.mozilla.org/developers/addon/api/key/.
+      # Only this step sees them, and web-ext reads them from its environment, not from the command line.
+      - name: Sign the .xpi and put the signed one on the release page
+        if: steps.changesets.outputs.published == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          WEB_EXT_API_KEY: ${{ secrets.AMO_JWT_ISSUER }}
+          WEB_EXT_API_SECRET: ${{ secrets.AMO_JWT_SECRET }}
+        run: |
+          if [ -z "$WEB_EXT_API_KEY" ] || [ -z "$WEB_EXT_API_SECRET" ]; then
+            echo "::warning::AMO_JWT_ISSUER or AMO_JWT_SECRET is not set, so the release keeps the unsigned .xpi."
+            exit 0
+          fi
+          signed="$RUNNER_TEMP/signed"
+          # The bundled code is minified, so AMO asks for the source it was built from.
+          pnpm exec web-ext sign \
+            --channel unlisted \
+            --source-dir dist/firefox-mv2 \
+            --artifacts-dir "$signed" \
+            --upload-source-code dist/nyt-games-hints-sources.zip \
+            --timeout 300000 \
+            --approval-timeout 900000
+          # web-ext names the file after AMO's download link. The README links to a fixed name.
+          shopt -s nullglob
+          files=("$signed"/*.xpi)
+          if [ "${#files[@]}" -ne 1 ]; then
+            echo "::error::Expected one signed .xpi in $signed, found ${#files[@]}."
+            exit 1
+          fi
+          cp "${files[0]}" "$RUNNER_TEMP/nyt-games-hints.xpi"
+          gh release upload "v$(node -p "require('./package.json').version")" "$RUNNER_TEMP/nyt-games-hints.xpi" --clobber
