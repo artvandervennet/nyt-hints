@@ -4,21 +4,21 @@
 [![Latest release](https://img.shields.io/github/v/release/artvandervennet/nyt-hints?color=722329)](https://github.com/artvandervennet/nyt-hints/releases/latest)
 [![License: MIT](https://img.shields.io/badge/license-MIT-722329.svg)](LICENSE)
 
-A Firefox extension that puts [word.tips](https://word.tips) hints and answers in a panel on New York Times game pages, so you don't have to switch tabs. Nothing of an answer shows until you click it.
+I like the NYT games, but i suck at them. That's why i made a Firefox extension that puts [word.tips](https://word.tips) hints and answers in a panel on New York Times game pages, so I don't have to switch tabs each time I dont know something. Ofcourse, no answers or hints are shown until you click it.
 
 This project is not affiliated with The New York Times or with word.tips. The hints and answers are word.tips' work; the extension only shows them where you play.
 
 ## Games
 
-| NYT page | What the panel shows |
-| --- | --- |
-| Wordle | Three hints, then the answer letter by letter |
-| Connections, Connections: Sports Edition | Per group: a hint, the category, and the four words one at a time |
-| Strands | A hint, the spangram and the theme words, letter by letter |
-| The Mini, The Midi, The Crossword | Every clue with its answer letter by letter, plus word.tips' extra hints per clue |
-| Spelling Bee | Every word by length: first two letters, then the word |
-| Letter Boxed | NYT's solution letter by letter, and other solutions |
-| Pips | The solved board for easy, medium and hard, one domino at a time |
+| NYT page                                 | What the panel shows                                                              |
+| ---------------------------------------- | --------------------------------------------------------------------------------- |
+| Wordle                                   | Three hints, then the answer letter by letter                                     |
+| Connections, Connections: Sports Edition | Per group: a hint, the category, and the four words one at a time                 |
+| Strands                                  | A hint, the spangram and the theme words, letter by letter                        |
+| The Mini, The Midi, The Crossword        | Every clue with its answer letter by letter, plus word.tips' extra hints per clue |
+| Spelling Bee                             | Every word by length: first two letters, then the word                            |
+| Letter Boxed                             | NYT's solution letter by letter, and other solutions                              |
+| Pips                                     | The solved board for easy, medium and hard, one domino at a time                  |
 
 Tiles and Sudoku are not covered, and neither are archive puzzles older than the ones word.tips keeps.
 
@@ -55,16 +55,16 @@ word.tips serves each daily page's data as JSON at `<page>/__data.json`. The bac
 
 The extension is written in TypeScript and Vue, and built with [WXT](https://wxt.dev).
 
-| Where | Job |
-| --- | --- |
-| `wxt.config.ts` | The extension's name, and what it may reach. WXT writes `manifest.json` from this and from the entrypoints |
-| `entrypoints/background.ts` | Fetches and caches |
-| `entrypoints/content/` | Puts the panel on NYT pages, and holds its CSS |
-| `components/` | The panel, with one component per kind of game in `components/games/` |
-| `composables/puzzleMemory.ts` | Remembers what you revealed, for one puzzle |
-| `utils/games.ts` | Which NYT path is which game, and where word.tips keeps its hints |
-| `utils/devalue.ts`, `utils/normalize.ts` | Decode a word.tips page and reduce it to the fields the panel needs |
-| `utils/page.ts` | Reads the NYT page: which puzzle it shows and which clue is selected |
+| Where                                    | Job                                                                                                        |
+| ---------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| `wxt.config.ts`                          | The extension's name, and what it may reach. WXT writes `manifest.json` from this and from the entrypoints |
+| `entrypoints/background.ts`              | Fetches and caches                                                                                         |
+| `entrypoints/content/`                   | Puts the panel on NYT pages, and holds its CSS                                                             |
+| `components/`                            | The panel, with one component per kind of game in `components/games/`                                      |
+| `composables/puzzleMemory.ts`            | Remembers what you revealed, for one puzzle                                                                |
+| `utils/games.ts`                         | Which NYT path is which game, and where word.tips keeps its hints                                          |
+| `utils/devalue.ts`, `utils/normalize.ts` | Decode a word.tips page and reduce it to the fields the panel needs                                        |
+| `utils/page.ts`                          | Reads the NYT page: which puzzle it shows and which clue is selected                                       |
 
 ## Work on it
 
@@ -78,14 +78,14 @@ pnpm build
 
 To try your copy, open `about:debugging#/runtime/this-firefox`, click "Load Temporary Add-on…" and pick `dist/firefox-mv2/manifest.json`. After a change, run `pnpm build` again, click "Reload" there and reload the NYT page.
 
-| Command | What it does |
-| --- | --- |
-| `pnpm dev` | Starts a Firefox of its own with the extension loaded, and reloads the extension when you save |
-| `pnpm typecheck` | Checks the types of the TypeScript and Vue files |
-| `pnpm test` | Tests how word.tips' data and the NYT page are read, on small samples and without the network |
-| `pnpm test:live` | Fetches every game's page from word.tips and checks that the data still has the expected shape |
-| `pnpm build` | Builds the extension into `dist/firefox-mv2`, packs it as `dist/nyt-games-hints.xpi`, and zips the source it was built from as `dist/nyt-games-hints-sources.zip` |
-| `pnpm changeset` | Writes down a change for the changelog and the next version |
+| Command          | What it does                                                                                                                                                      |
+| ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `pnpm dev`       | Starts a Firefox of its own with the extension loaded, and reloads the extension when you save                                                                    |
+| `pnpm typecheck` | Checks the types of the TypeScript and Vue files                                                                                                                  |
+| `pnpm test`      | Tests how word.tips' data and the NYT page are read, on small samples and without the network                                                                     |
+| `pnpm test:live` | Fetches every game's page from word.tips and checks that the data still has the expected shape                                                                    |
+| `pnpm build`     | Builds the extension into `dist/firefox-mv2`, packs it as `dist/nyt-games-hints.xpi`, and zips the source it was built from as `dist/nyt-games-hints-sources.zip` |
+| `pnpm changeset` | Writes down a change for the changelog and the next version                                                                                                       |
 
 If word.tips changes its format, the panel says it couldn't load, and `pnpm test:live` shows which game broke.
 
