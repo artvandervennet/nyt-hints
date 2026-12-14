@@ -26,17 +26,14 @@ Tiles and Sudoku are not covered, and neither are archive puzzles older than the
 
 Download [nyt-games-hints.xpi](https://github.com/artvandervennet/nyt-hints/releases/latest/download/nyt-games-hints.xpi) from the [latest release](https://github.com/artvandervennet/nyt-hints/releases/latest).
 
-The file is not signed by Mozilla, so the regular release of Firefox refuses to install it for good. It installs in Zen and in Firefox Nightly, where it is tested; Firefox Developer Edition and ESR have the same setting.
+Mozilla signs the file, so it installs in the regular release of Firefox, and in Zen and the other Firefox builds. The extension is not listed on addons.mozilla.org: you get it from the release page only.
 
-1. Open `about:config` and set `xpinstall.signatures.required` to `false`.
-2. Open `about:addons`, click the gear, choose "Install Add-on From File…" and pick `nyt-games-hints.xpi`.
-
-In the regular release of Firefox the extension only loads until you close the browser:
-
-1. Open `about:debugging#/runtime/this-firefox`.
-2. Click "Load Temporary Add-on…" and pick `nyt-games-hints.xpi`.
+1. Open `about:addons`, click the gear, choose "Install Add-on From File…" and pick `nyt-games-hints.xpi`.
+2. Firefox asks whether to add NYT Games Hints. Click "Add".
 
 To update, install the file of a newer release the same way. The extension does not update by itself.
+
+A build that Mozilla has not signed, such as the `.xpi` CI makes for a pull request, installs for good only in Firefox Nightly, Developer Edition, ESR or Zen, after you set `xpinstall.signatures.required` to `false` in `about:config`. Any Firefox loads it until you close the browser: open `about:debugging#/runtime/this-firefox`, click "Load Temporary Add-on…" and pick the file.
 
 ## Use
 
@@ -87,10 +84,22 @@ To try your copy, open `about:debugging#/runtime/this-firefox`, click "Load Temp
 | `pnpm typecheck` | Checks the types of the TypeScript and Vue files |
 | `pnpm test` | Tests how word.tips' data and the NYT page are read, on small samples and without the network |
 | `pnpm test:live` | Fetches every game's page from word.tips and checks that the data still has the expected shape |
-| `pnpm build` | Builds the extension into `dist/firefox-mv2` and packs it as `dist/nyt-games-hints.xpi` |
+| `pnpm build` | Builds the extension into `dist/firefox-mv2`, packs it as `dist/nyt-games-hints.xpi`, and zips the source it was built from as `dist/nyt-games-hints-sources.zip` |
 | `pnpm changeset` | Writes down a change for the changelog and the next version |
 
 If word.tips changes its format, the panel says it couldn't load, and `pnpm test:live` shows which game broke.
+
+### Build the release file from source
+
+The code in the `.xpi` is bundled and minified, so each release sends `dist/nyt-games-hints-sources.zip` to addons.mozilla.org with it. To get the same files from that zip or from a clone, use Node 24, as the release does on Ubuntu:
+
+```sh
+corepack enable                 # installs the pnpm version named in package.json
+pnpm install --frozen-lockfile
+pnpm build
+```
+
+`dist/firefox-mv2` then holds the files that are in the `.xpi`.
 
 ## Contributing
 
