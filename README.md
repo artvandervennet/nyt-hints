@@ -1,6 +1,12 @@
 # NYT Games Hints
 
-A Firefox extension that puts word.tips hints and answers in a panel on New York Times game pages, so you don't have to switch tabs.
+[![CI](https://github.com/artvandervennet/nyt-hints/actions/workflows/ci.yml/badge.svg)](https://github.com/artvandervennet/nyt-hints/actions/workflows/ci.yml)
+[![Latest release](https://img.shields.io/github/v/release/artvandervennet/nyt-hints?color=722329)](https://github.com/artvandervennet/nyt-hints/releases/latest)
+[![License: MIT](https://img.shields.io/badge/license-MIT-722329.svg)](LICENSE)
+
+A Firefox extension that puts [word.tips](https://word.tips) hints and answers in a panel on New York Times game pages, so you don't have to switch tabs. Nothing of an answer shows until you click it.
+
+This project is not affiliated with The New York Times or with word.tips. The hints and answers are word.tips' work; the extension only shows them where you play.
 
 ## Games
 
@@ -14,42 +20,45 @@ A Firefox extension that puts word.tips hints and answers in a panel on New York
 | Letter Boxed | NYT's solution letter by letter, and other solutions |
 | Pips | The solved board for easy, medium and hard, one domino at a time |
 
-Nothing is shown until you click it.
+Tiles and Sudoku are not covered, and neither are archive puzzles older than the ones word.tips keeps.
 
 ## Install
 
-Temporary, gone when the browser restarts:
+Download [nyt-games-hints.xpi](https://github.com/artvandervennet/nyt-hints/releases/latest/download/nyt-games-hints.xpi) from the [latest release](https://github.com/artvandervennet/nyt-hints/releases/latest).
 
-1. Open `about:debugging#/runtime/this-firefox`.
-2. Click "Load Temporary Add-on…" and pick `manifest.json` in this folder.
-
-Permanent, in Zen or Firefox Nightly (both accept unsigned extensions once the setting below is off; release Firefox does not):
+The file is not signed by Mozilla, so the regular release of Firefox refuses to install it for good. It installs in Zen and in Firefox Nightly, where it is tested; Firefox Developer Edition and ESR have the same setting.
 
 1. Open `about:config` and set `xpinstall.signatures.required` to `false`.
 2. Open `about:addons`, click the gear, choose "Install Add-on From File…" and pick `nyt-games-hints.xpi`.
 
-To rebuild the `.xpi` after a change, run this from this folder:
+In the regular release of Firefox the extension only loads until you close the browser:
 
-```bash
-zip -r -FS ../nyt-games-hints.xpi manifest.json background.js lib content icons
-```
+1. Open `about:debugging#/runtime/this-firefox`.
+2. Click "Load Temporary Add-on…" and pick `nyt-games-hints.xpi`.
+
+To update, install the file of a newer release the same way. The extension does not update by itself.
 
 ## Use
 
 Open an NYT game. A "Hints" button sits in the bottom right corner. The panel it opens stays open from game to game until you close it, and you can drag it by its title bar.
 
-The title bar shows which puzzle the hints belong to. If word.tips has a different day's puzzle than the page, the panel says so in a yellow bar.
+The title bar shows which puzzle the hints belong to. NYT changes Wordle, Connections and Strands at midnight where you are, and word.tips can be later with the new puzzle. When word.tips has a different day's puzzle than the page, the panel says so in a yellow bar.
 
-On the crosswords the panel tries to follow the clue you have selected.
+What you revealed is forgotten when the puzzle changes, so yesterday's clicks never uncover today's answer.
+
+On the crosswords the panel follows the clue you have selected.
+
+## Privacy
+
+The extension talks to word.tips only, to fetch the hints. It sends nothing about you or your games anywhere, and it reads the NYT page only to see which game and puzzle you are on and which clue is selected. The panel's place and whether it is open are kept in the browser's own storage.
 
 ## How it works
 
 word.tips serves each daily page's data as JSON at `<page>/__data.json`. The background script fetches that, keeps the current puzzle, and stores it for a few hours. The content script draws the panel in a shadow root on the NYT page.
 
-The extension talks to word.tips only. It sends nothing about you or your games anywhere.
-
 | File | Job |
 | --- | --- |
+| `manifest.json` | Which NYT pages the extension runs on, and what it may reach |
 | `lib/games.js` | Which NYT path is which game, and where word.tips keeps its hints |
 | `lib/devalue.js` | Decodes word.tips' JSON format |
 | `lib/normalize.js` | Reduces a word.tips page to the fields the panel needs |
@@ -57,10 +66,35 @@ The extension talks to word.tips only. It sends nothing about you or your games 
 | `content/content.js` | The panel |
 | `content/style.js` | The panel's CSS |
 
-## Test
+## Work on it
 
-```bash
-node test/run.mjs --live
+You need Node 22 or later, [pnpm](https://pnpm.io) and the `zip` command.
+
+```sh
+pnpm install
+pnpm test
 ```
 
-Without `--live` it runs offline. With it, it also fetches every game's page from word.tips and checks that the data still has the expected shape. If word.tips changes its format, this is where it shows first.
+To try your copy, open `about:debugging#/runtime/this-firefox`, click "Load Temporary Add-on…" and pick `manifest.json` in this folder. After a change, click "Reload" there and reload the NYT page.
+
+| Command | What it does |
+| --- | --- |
+| `pnpm check` | Checks that every script of the extension parses |
+| `pnpm test` | Tests how word.tips' data is read, on small samples and without the network |
+| `pnpm test:live` | The same, and fetches every game's page from word.tips to check that the data still has the expected shape |
+| `pnpm build` | Packs the extension into `dist/nyt-games-hints.xpi` |
+| `pnpm changeset` | Writes down a change for the changelog and the next version |
+
+If word.tips changes its format, the panel says it couldn't load, and `pnpm test:live` shows which game broke.
+
+## Contributing
+
+Bug reports and pull requests are welcome. [CONTRIBUTING.md](CONTRIBUTING.md) says how to set up, what to run before you open a pull request, and which rules a change must keep. Everyone taking part is expected to follow the [code of conduct](CODE_OF_CONDUCT.md).
+
+## Security
+
+Please report a security problem in private, not in a public issue. [SECURITY.md](SECURITY.md) says how.
+
+## License
+
+[MIT](LICENSE) © Art Van der Vennet
