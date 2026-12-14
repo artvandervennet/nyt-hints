@@ -16,6 +16,17 @@ const test = (name, fn) => Promise.resolve().then(fn).then(
   () => console.log('ok   ' + name),
   (err) => { failed += 1; console.log('FAIL ' + name + '\n     ' + err.message); });
 
+await test('manifest.json and package.json carry the same version', () => {
+  const read = (name) => JSON.parse(fs.readFileSync(path.join(root, name), 'utf8'));
+  assert.equal(read('manifest.json').version, read('package.json').version);
+});
+
+await test('every file the manifest names exists', () => {
+  const manifest = JSON.parse(fs.readFileSync(path.join(root, 'manifest.json'), 'utf8'));
+  const named = [...manifest.background.scripts, ...manifest.content_scripts.flatMap((entry) => entry.js), ...Object.values(manifest.icons)];
+  for (const file of named) assert.ok(fs.existsSync(path.join(root, file)), file + ' is missing');
+});
+
 await test('unflatten resolves indexes, shared values and tagged dates', () => {
   const flat = [{ a: 1, b: 2, when: 4 }, 'hello', [1, 3, -1], 7, ['Date', '2026-12-14T00:00:00.000Z']];
   assert.deepEqual(NH.unflatten(flat), { a: 'hello', b: ['hello', 7, undefined], when: '2026-12-14T00:00:00.000Z' });
