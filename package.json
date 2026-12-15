@@ -1,6 +1,6 @@
 {
   "name": "nyt-hints",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Firefox extension that shows word.tips hints and answers in a panel on New York Times game pages",
   "private": true,
   "license": "MIT",
