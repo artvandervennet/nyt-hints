@@ -37,7 +37,7 @@ The crosswords need an NYT account, and some of them a subscription. Say in the 
 - **Nothing of an answer shows before a click.** A hint, a letter, a word and a domino each take a click of their own. A count, a colour or a length that gives the answer away sooner is a bug.
 - **What was revealed belongs to one puzzle.** When the puzzle changes, the panel forgets every click, so yesterday's never uncover today's.
 - **The panel never shows a later puzzle than the page.** word.tips publishes some puzzles a day early. When the days differ, the panel shows the earlier one and says so.
-- **The panel stays out of the game's way.** A click in the panel doesn't take the keyboard from the game or change what is selected on the board.
+- **The panel stays out of the game's way.** A click in the panel on the page doesn't take the keyboard from the game or change what is selected on the board. In its own window a click gives that window the keyboard, as in any window, and nothing moves the focus back by itself.
 - **Only word.tips.** The extension fetches nothing else and sends nothing about the person or the game anywhere. A new permission in `wxt.config.ts` needs a reason in the pull request.
 - **Text, never markup.** Everything from word.tips goes on the page as plain text: no `v-html` and no `innerHTML`.
 
