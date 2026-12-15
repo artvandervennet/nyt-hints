@@ -57,8 +57,6 @@ export function usePopOut(root: PageRoot, onClosed: (toPage: boolean) => void) {
     const mount = doc.createElement('div')
     shadow.append(style, mount)
     doc.body.append(host)
-    // A click in this window takes the keyboard from the game. Hand it back, so the player can keep typing.
-    doc.addEventListener('pointerup', () => window.focus())
     win.addEventListener('pagehide', () => {
       popup = null
       target.value = null

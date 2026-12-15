@@ -45,7 +45,7 @@ What you revealed is forgotten when the puzzle changes, so yesterday's clicks ne
 
 On the crosswords the panel follows the clue you have selected.
 
-To take the panel out of the browser window, drag it past the edge of the window and let go, or click ↗ in its title bar. It moves into a small window of its own that stays on top of the game and that you can drag anywhere on the screen, which helps in a small browser window such as Little Zen. ↙ puts it back on the page. This needs Firefox 151 or later, or a Zen built on it; in an older one the button isn't there.
+To take the panel out of the browser window, drag it past the edge of the window and let go, or click ↗ in its title bar. It moves into a small window of its own that stays on top of the game and that you can drag anywhere on the screen, which helps in a small browser window such as Little Zen. ↙ puts it back on the page. A click in that window gives it the keyboard, as with any window, so click the game again to type there. This needs Firefox 151 or later, or a Zen built on it; in an older one the button isn't there.
 
 ## Privacy
 
