@@ -1,11 +1,12 @@
 <script setup lang="ts">
 // Works out which game the NYT page is, asks the background script for that game's hints, and shows them in the panel.
-import { computed, onMounted, onUnmounted, ref, shallowRef } from 'vue'
+import { computed, inject, onMounted, onUnmounted, ref, shallowRef } from 'vue'
 import { browser } from 'wxt/browser'
 import HintsPanel from '@/components/HintsPanel.vue'
 import type { Position } from '@/components/HintsPanel.vue'
+import { PAGE_ROOT, usePopOut } from '@/composables/popOut'
 import { providePuzzleMemory } from '@/composables/puzzleMemory'
-import { gameForPath, pickPuzzle, puzzleId } from '@/utils/games'
+import { game, gameForPath, pickPuzzle, puzzleId } from '@/utils/games'
 import type { GameId } from '@/utils/games'
 import { getGame } from '@/utils/messages'
 import { clueId, contentMatches, expectedDate, selectedClue } from '@/utils/page'
@@ -29,6 +30,12 @@ const view = computed(() => {
   const picked = pickPuzzle<Puzzle>(puzzles, expected.value)
   // `kind` and the puzzle come from the same answer, which the union can't express once they are taken apart.
   return picked && ({ kind, puzzle: picked.puzzle, match: picked.match } as PuzzleView & { match: boolean | null })
+})
+
+const root = inject(PAGE_ROOT)!
+// Closing the window closes the panel. The button in it that puts the panel back leaves it open on the page.
+const popOut = usePopOut(root, (toPage) => {
+  if (!toPage) setOpen(false)
 })
 
 const memory = providePuzzleMemory(computed(() => (view.value ? puzzleId(view.value.puzzle) : '')))
@@ -56,6 +63,8 @@ async function load(force: boolean) {
 }
 
 function switchGame(id: GameId | null) {
+  // On a page that is no game there is nothing to show in the window either.
+  if (!id) popOut.close(true)
   gameId.value = id
   response.value = null
   loading.value = false
@@ -70,6 +79,15 @@ function setOpen(value: boolean) {
   open.value = value
   browser.storage.local.set({ 'ui:open': value }).catch(() => {})
   if (value && !response.value && !loading.value) load(false)
+}
+
+function close() {
+  popOut.close(false)
+  setOpen(false)
+}
+
+function openWindow(size: { width: number, height: number }) {
+  if (gameId.value) void popOut.open(size, `${game(gameId.value).label} hints`)
 }
 
 function savePosition({ left, top }: Position) {
@@ -113,18 +131,24 @@ onUnmounted(() => clearInterval(timer))
     <button v-show="!open" class="launcher" type="button" aria-label="Show hints for this puzzle" @click="setOpen(true)">
       Hints
     </button>
-    <HintsPanel
-      v-model:position="position"
-      :game-id="gameId"
-      :open="open"
-      :response="response"
-      :view="view"
-      :expected="expected"
-      :page-match="pageMatch"
-      :current-clue="currentClue"
-      @close="setOpen(false)"
-      @reload="load(true)"
-      @moved="savePosition"
-    />
+    <Teleport :to="popOut.target.value ?? root.container" :disabled="!popOut.target.value">
+      <HintsPanel
+        v-model:position="position"
+        :game-id="gameId"
+        :open="open"
+        :response="response"
+        :view="view"
+        :expected="expected"
+        :page-match="pageMatch"
+        :current-clue="currentClue"
+        :popped="!!popOut.target.value"
+        :can-pop-out="popOut.supported"
+        @close="close"
+        @reload="load(true)"
+        @moved="savePosition"
+        @pop-out="openWindow"
+        @pop-in="popOut.close(true)"
+      />
+    </Teleport>
   </template>
 </template>

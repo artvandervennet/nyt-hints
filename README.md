@@ -45,6 +45,8 @@ What you revealed is forgotten when the puzzle changes, so yesterday's clicks ne
 
 On the crosswords the panel follows the clue you have selected.
 
+To take the panel out of the browser window, click ↗ in its title bar. It moves into a small window of its own that stays on top of the game and that you can drag anywhere on the screen, which helps in a small browser window such as Little Zen. ↙ puts it back on the page. This needs Firefox 151 or later, or a Zen built on it; in an older one the button isn't there.
+
 ## Privacy
 
 The extension talks to word.tips only, to fetch the hints. It sends nothing about you or your games anywhere, and it reads the NYT page only to see which game and puzzle you are on and which clue is selected. The panel's place and whether it is open are kept in the browser's own storage.
@@ -62,6 +64,7 @@ The extension is written in TypeScript and Vue, and built with [WXT](https://wxt
 | `entrypoints/content/`                   | Puts the panel on NYT pages, and holds its CSS                                                             |
 | `components/`                            | The panel, with one component per kind of game in `components/games/`                                      |
 | `composables/puzzleMemory.ts`            | Remembers what you revealed, for one puzzle                                                                |
+| `composables/popOut.ts`                  | Moves the panel into a window of its own                                                                   |
 | `utils/games.ts`                         | Which NYT path is which game, and where word.tips keeps its hints                                          |
 | `utils/devalue.ts`, `utils/normalize.ts` | Decode a word.tips page and reduce it to the fields the panel needs                                        |
 | `utils/page.ts`                          | Reads the NYT page: which puzzle it shows and which clue is selected                                       |
