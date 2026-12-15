@@ -35,8 +35,15 @@ export function usePopOut(root: PageRoot, onClosed: (toPage: boolean) => void) {
   async function open(size: { width: number, height: number }, title: string) {
     const api = pictureInPicture()
     if (!api || popup) return
-    // The browser opens the window only while a click is being handled, so nothing is awaited before this.
-    const win = await api.requestWindow(size)
+    // The browser opens the window only shortly after a click or a press, so nothing is awaited before this.
+    let win: Window
+    try {
+      win = await api.requestWindow(size)
+    }
+    catch {
+      // Too long since the press, as after a slow drag. The panel stays on the page, and ↗ still works.
+      return
+    }
     popup = win
     toPage = false
     const doc = win.document

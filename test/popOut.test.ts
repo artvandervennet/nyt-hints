@@ -61,3 +61,16 @@ test('putting the panel back and closing the window are told apart', async () =>
   popOut.close(false)
   expect(closed).toEqual([true, false])
 })
+
+test('when the browser refuses the window, the panel stays on the page', async () => {
+  const requestWindow = vi.fn(async () => {
+    throw new DOMException('No user activation', 'NotAllowedError')
+  })
+  Object.assign(window, { documentPictureInPicture: { requestWindow } })
+  const closed: boolean[] = []
+  const popOut = usePopOut(pageRoot(), toPage => closed.push(toPage))
+
+  await expect(popOut.open({ width: 348, height: 600 }, 'Wordle hints')).resolves.toBeUndefined()
+  expect(popOut.target.value).toBeNull()
+  expect(closed).toEqual([])
+})
