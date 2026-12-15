@@ -1,6 +1,6 @@
 <script setup lang="ts">
 // The panel itself: a head to drag it by, a warning when the hints may be another day's, and the game's hints.
-import { computed, nextTick, onMounted, onUnmounted, useTemplateRef, watch } from 'vue'
+import { computed, nextTick, onMounted, onUnmounted, ref, useTemplateRef, watch } from 'vue'
 import BeeHints from '@/components/games/BeeHints.vue'
 import ConnectionsHints from '@/components/games/ConnectionsHints.vue'
 import CrosswordHints from '@/components/games/CrosswordHints.vue'
@@ -93,17 +93,34 @@ function keepOnScreen() {
 }
 
 let grip: { x: number, y: number } | null = null
+/** Where the panel was when the drag began, to go back to if the drag takes it out of the page. */
+let before: Position | null = null
+/** The pointer is outside the browser window during a drag: letting go there pops the panel out. */
+const leaving = ref(false)
+
+/** The pointer has left the page. The pointer is captured, so its events keep coming while it is outside the window. */
+function outside(event: PointerEvent) {
+  return event.clientX < 0 || event.clientY < 0 || event.clientX > window.innerWidth || event.clientY > window.innerHeight
+}
 
 function startDrag(event: PointerEvent) {
   const head = event.currentTarget as HTMLElement
   if (props.popped || event.button !== 0 || (event.target as Element).closest('button') || !panel.value) return
   const box = panel.value.getBoundingClientRect()
   grip = { x: event.clientX - box.left, y: event.clientY - box.top }
-  head.setPointerCapture(event.pointerId)
+  before = position.value
+  try {
+    head.setPointerCapture(event.pointerId)
+  }
+  catch {
+    // The pointer is already gone. The drag still follows the events that reach the head.
+  }
 }
 
 function drag(event: PointerEvent) {
-  if (grip) place(event.clientX - grip.x, event.clientY - grip.y)
+  if (!grip) return
+  place(event.clientX - grip.x, event.clientY - grip.y)
+  leaving.value = props.canPopOut && outside(event)
 }
 
 function popOut() {
@@ -111,9 +128,17 @@ function popOut() {
   emit('popOut', { width: Math.round(box?.width ?? 348), height: Math.round(Math.max(320, box?.height ?? 640)) })
 }
 
-function endDrag() {
+function endDrag(event: PointerEvent) {
   if (!grip) return
   grip = null
+  const popping = leaving.value && event.type === 'pointerup'
+  leaving.value = false
+  if (popping) {
+    // The panel stopped at the edge of the page. Back on the page later, it goes where it was before this drag.
+    position.value = before
+    popOut()
+    return
+  }
   if (position.value) emit('moved', position.value)
 }
 
@@ -142,7 +167,7 @@ watch(() => props.currentClue, async (id) => {
     v-show="open"
     ref="panel"
     class="panel"
-    :class="{ popped }"
+    :class="{ popped, leaving }"
     aria-label="Hints from word.tips"
     :style="position && !popped ? { left: `${position.left}px`, top: `${position.top}px`, right: 'auto', bottom: 'auto' } : undefined"
   >

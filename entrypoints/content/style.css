@@ -75,6 +75,9 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--focus); outline
   box-shadow: none;
 }
 .panel.popped .head { cursor: default; }
+
+/* Dragged past the edge of the page: letting go here opens the panel in a window of its own. */
+.panel.leaving { outline: 2px dashed var(--focus); outline-offset: -2px; }
 .title { font-weight: 700; font-size: 14px; }
 .sub { color: var(--muted); font-size: 12px; }
 .icon-btn {
