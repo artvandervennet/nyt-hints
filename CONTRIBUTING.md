@@ -52,6 +52,7 @@ The extension is written in TypeScript and Vue, and built with [WXT](https://wxt
 - `entrypoints/content/` puts the panel on the page: `index.ts` makes the shadow root, `App.vue` works out the game and asks for its hints, and `style.css` is the panel's CSS. The panel lives in a shadow root, so the NYT page's styles and the panel's don't touch.
 - `components/HintsPanel.vue` is the panel. `components/games/` has one component per kind of game, built from the small ones next to it (`SecretRow`, `AnswerTiles`, `WordChip` and so on).
 - `composables/puzzleMemory.ts` remembers what was revealed. Every component asks it, so the rule that a click belongs to one puzzle is kept in one place.
+- `composables/popOut.ts` moves the panel into a window of its own with Document Picture-in-Picture. `App.vue` teleports `HintsPanel` into that window and back, so the same component and the same reveals serve both places.
 
 The conventions, in short:
 
