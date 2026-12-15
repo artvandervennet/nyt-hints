@@ -1,5 +1,11 @@
 # nyt-hints
 
+## 1.2.1
+
+### Patch Changes
+
+- 34df0a2: A click in the panel's own window no longer pulls the focus away from that window. To type in the game again, click the game.
+
 ## 1.2.0
 
 ### Minor Changes
