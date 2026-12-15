@@ -29,6 +29,10 @@ const props = defineProps<{
   /** Whether the page's own puzzle is the one on show, when the page shows enough to tell. */
   pageMatch: boolean | null
   currentClue: string | null
+  /** The panel is in a window of its own, not on the page. */
+  popped: boolean
+  /** The browser can give the panel a window of its own. */
+  canPopOut: boolean
 }>()
 
 const emit = defineEmits<{
@@ -36,6 +40,9 @@ const emit = defineEmits<{
   reload: []
   /** The player let go of the panel after dragging it. */
   moved: [position: Position]
+  /** The player wants the panel in a window of its own, about as big as it is now. */
+  popOut: [size: { width: number, height: number }]
+  popIn: []
 }>()
 
 /** Where the player dragged the panel. Without it the panel sits in the bottom right corner. */
@@ -82,14 +89,14 @@ function place(left: number, top: number) {
 }
 
 function keepOnScreen() {
-  if (props.open && position.value) place(position.value.left, position.value.top)
+  if (props.open && !props.popped && position.value) place(position.value.left, position.value.top)
 }
 
 let grip: { x: number, y: number } | null = null
 
 function startDrag(event: PointerEvent) {
   const head = event.currentTarget as HTMLElement
-  if (event.button !== 0 || (event.target as Element).closest('button') || !panel.value) return
+  if (props.popped || event.button !== 0 || (event.target as Element).closest('button') || !panel.value) return
   const box = panel.value.getBoundingClientRect()
   grip = { x: event.clientX - box.left, y: event.clientY - box.top }
   head.setPointerCapture(event.pointerId)
@@ -97,6 +104,11 @@ function startDrag(event: PointerEvent) {
 
 function drag(event: PointerEvent) {
   if (grip) place(event.clientX - grip.x, event.clientY - grip.y)
+}
+
+function popOut() {
+  const box = panel.value?.getBoundingClientRect()
+  emit('popOut', { width: Math.round(box?.width ?? 348), height: Math.round(Math.max(320, box?.height ?? 640)) })
 }
 
 function endDrag() {
@@ -130,8 +142,9 @@ watch(() => props.currentClue, async (id) => {
     v-show="open"
     ref="panel"
     class="panel"
+    :class="{ popped }"
     aria-label="Hints from word.tips"
-    :style="position ? { left: `${position.left}px`, top: `${position.top}px`, right: 'auto', bottom: 'auto' } : undefined"
+    :style="position && !popped ? { left: `${position.left}px`, top: `${position.top}px`, right: 'auto', bottom: 'auto' } : undefined"
   >
     <div class="head" @pointerdown="startDrag" @pointermove="drag" @pointerup="endDrag" @pointercancel="endDrag">
       <div class="head-text">
@@ -139,6 +152,22 @@ watch(() => props.currentClue, async (id) => {
         <div class="sub">{{ subtitle }}</div>
       </div>
       <button class="icon-btn" type="button" aria-label="Reload hints" title="Reload hints" @click="emit('reload')">↻</button>
+      <button
+        v-if="popped"
+        class="icon-btn"
+        type="button"
+        aria-label="Put the hints back on the page"
+        title="Put back on the page"
+        @click="emit('popIn')"
+      >↙</button>
+      <button
+        v-else-if="canPopOut"
+        class="icon-btn"
+        type="button"
+        aria-label="Open the hints in a window of their own"
+        title="Open in a window of its own, to drag anywhere"
+        @click="popOut"
+      >↗</button>
       <button class="icon-btn" type="button" aria-label="Close hints" title="Close" @click="emit('close')">×</button>
     </div>
 

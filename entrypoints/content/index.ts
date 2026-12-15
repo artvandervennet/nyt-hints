@@ -2,6 +2,7 @@
 
 import './style.css'
 import { createApp } from 'vue'
+import { PAGE_ROOT } from '@/composables/popOut'
 import App from './App.vue'
 
 export default defineContentScript({
@@ -24,10 +25,11 @@ export default defineContentScript({
       inheritStyles: true,
       // A key pressed on one of the panel's buttons must not reach the game as a guess.
       isolateEvents: true,
-      onMount(container, _shadow, host) {
+      onMount(container, shadow, host) {
         // A click in the panel must not take the keyboard from the game.
         host.addEventListener('mousedown', event => event.preventDefault())
         const app = createApp(App)
+        app.provide(PAGE_ROOT, { shadow, container })
         app.mount(container)
         return app
       },
