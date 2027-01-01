@@ -38,10 +38,10 @@
     "@changesets/cli": "^3.1.0",
     "@wxt-dev/module-vue": "^1.0.3",
     "happy-dom": "^21.0.4",
-    "typescript": "^6.0.3",
+    "typescript": "^7.1.2",
     "vitest": "^5.1.2",
-    "vue": "^3.5.47",
-    "vue-tsc": "^3.4.1",
+    "vue": "^3.5.48",
+    "vue-tsc": "^3.4.5",
     "web-ext": "^10.10.0",
     "wxt": "^0.21.5"
   }
